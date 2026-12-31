@@ -104,7 +104,7 @@ canvas#fw{position:fixed;inset:0;pointer-events:none;z-index:5}
     0 40px 90px -25px rgba(0,0,0,.9),
     0 0 110px -25px rgba(212,175,55,.35),
     inset 0 1px 0 rgba(255,255,255,.06);
-  transition:transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s;
+  transition:transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s, opacity .5s;
   transform-style:preserve-3d;
 }
 .envelope:hover{
@@ -195,11 +195,13 @@ canvas#fw{position:fixed;inset:0;pointer-events:none;z-index:5}
 }
 @keyframes hintBob{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-5px);opacity:.85}}
 
-#scene-letter{padding:40px 20px;overflow-y:auto;justify-content:flex-start}
+#scene-letter{padding:70px 20px 40px;overflow-y:auto;justify-content:flex-start}
 
 .letter-wrap{
   width:100%;max-width:660px;margin:auto;
   position:relative;
+}
+.letter-wrap.animate{
   animation:letterReveal 1.2s cubic-bezier(.2,.8,.2,1) both;
 }
 @keyframes letterReveal{
@@ -275,6 +277,24 @@ canvas#fw{position:fixed;inset:0;pointer-events:none;z-index:5}
 }
 .signature.show{opacity:1}
 
+.back-btn{
+  position:fixed;top:20px;right:20px;
+  z-index:60;
+  padding:10px 20px;border-radius:999px;
+  background:rgba(10,16,40,.78);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid rgba(212,175,55,.4);
+  color:var(--gold-l);font-family:inherit;font-weight:900;font-size:.88rem;
+  cursor:pointer;
+  display:none;align-items:center;gap:8px;
+  transition:transform .15s, background .2s;
+  box-shadow:0 12px 30px -10px rgba(0,0,0,.8);
+}
+.back-btn:hover{background:rgba(212,175,55,.15);transform:translateY(-2px)}
+.back-btn:active{transform:translateY(0)}
+.back-btn.show{display:flex}
+.back-btn .arrow{font-size:1.1rem;line-height:1}
+
 #music-bar{
   position:fixed;bottom:16px;left:50%;transform:translateX(-50%);
   z-index:50;
@@ -318,78 +338,6 @@ canvas#fw{position:fixed;inset:0;pointer-events:none;z-index:5}
   font-size:.82rem;font-weight:700;color:#fff;
   max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
-
-#music-modal{
-  position:fixed;inset:0;z-index:200;
-  background:rgba(4,6,15,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-  display:flex;align-items:center;justify-content:center;padding:20px;
-  opacity:0;visibility:hidden;transition:opacity .4s, visibility .4s;
-}
-#music-modal.show{opacity:1;visibility:visible}
-
-.modal-card{
-  background:linear-gradient(160deg,#1b2450,#0e1430);
-  border:1px solid rgba(212,175,55,.35);
-  border-radius:24px;padding:32px 26px;
-  width:100%;max-width:400px;
-  box-shadow:0 40px 90px -20px rgba(0,0,0,.9), 0 0 80px -20px rgba(212,175,55,.25);
-  transform:scale(.94);transition:transform .4s;
-  position:relative;
-}
-#music-modal.show .modal-card{transform:scale(1)}
-.modal-card h3{
-  font-size:1.2rem;font-weight:900;margin-bottom:6px;
-  background:linear-gradient(180deg,#fff,var(--gold-l));
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-}
-.modal-card p.sub{font-size:.78rem;color:rgba(255,255,255,.45);margin-bottom:20px;line-height:1.8}
-
-.modal-card input[type="url"]{
-  width:100%;padding:12px 14px;border-radius:12px;
-  background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);
-  color:#fff;font-family:inherit;font-size:.85rem;outline:none;
-  transition:border-color .2s;
-}
-.modal-card input[type="url"]:focus{border-color:rgba(212,175,55,.55)}
-.modal-card input::placeholder{color:rgba(255,255,255,.3)}
-
-.modal-btn{
-  width:100%;margin-top:10px;padding:12px;border-radius:12px;
-  background:linear-gradient(180deg,var(--gold-l),var(--gold));
-  border:none;cursor:pointer;font-family:inherit;
-  font-weight:900;font-size:.9rem;color:#2a2418;
-  box-shadow:0 10px 24px -10px rgba(212,175,55,.6);
-  transition:transform .15s;
-}
-.modal-btn:hover{transform:translateY(-2px)}
-.modal-btn:active{transform:translateY(0)}
-
-.modal-or{
-  text-align:center;color:rgba(255,255,255,.3);
-  font-size:.75rem;margin:14px 0;
-  display:flex;align-items:center;gap:10px;
-}
-.modal-or::before,.modal-or::after{
-  content:'';flex:1;height:1px;background:rgba(255,255,255,.1);
-}
-
-.file-btn{
-  display:block;text-align:center;padding:12px;border-radius:12px;
-  background:rgba(255,255,255,.05);border:1px dashed rgba(212,175,55,.35);
-  color:var(--gold-l);cursor:pointer;font-size:.85rem;font-weight:700;
-  transition:background .2s;
-}
-.file-btn:hover{background:rgba(212,175,55,.1)}
-
-.modal-close{
-  position:absolute;top:16px;left:16px;
-  width:34px;height:34px;border-radius:50%;
-  background:rgba(255,255,255,.06);border:none;cursor:pointer;
-  color:rgba(255,255,255,.6);font-size:1.1rem;
-  display:flex;align-items:center;justify-content:center;
-  transition:background .2s;
-}
-.modal-close:hover{background:rgba(255,255,255,.12)}
 </style>
 </head>
 <body>
@@ -427,8 +375,12 @@ canvas#fw{position:fixed;inset:0;pointer-events:none;z-index:5}
   <p class="tap-hint">اضغط على الختم لفتح الرسالة</p>
 </section>
 
+<button class="back-btn" id="back-btn">
+  <span class="arrow">→</span> رجوع
+</button>
+
 <section class="scene" id="scene-letter">
-  <div class="letter-wrap">
+  <div class="letter-wrap" id="letter-wrap">
     <div class="letter">
       <div class="letter-ornament">❦ ❦ ❦</div>
       <p class="message" id="message"></p>
@@ -439,41 +391,21 @@ canvas#fw{position:fixed;inset:0;pointer-events:none;z-index:5}
 </section>
 
 <div id="music-bar">
-  <button class="music-btn ghost" id="btn-change" title="تغيير الأغنية">🎵</button>
   <button class="music-btn" id="btn-play" title="تشغيل/إيقاف">▶</button>
   <div class="music-info">
     <div class="label">الموسيقى</div>
-    <div class="track" id="track-name">أضف أغنيتك</div>
+    <div class="track" id="track-name">أغنيتنا</div>
   </div>
   <button class="music-btn ghost" id="btn-mini" title="تصغير">−</button>
 </div>
 
-<div id="music-modal">
-  <div class="modal-card">
-    <button class="modal-close" id="modal-close">✕</button>
-    <h3>أضف أغنيتك</h3>
-    <p class="sub">اختار أغنية تفضل تشتغل مع الرسالة</p>
-
-    <input type="url" id="yt-url" placeholder="الصق رابط يوتيوب هنا...">
-    <button class="modal-btn" id="add-yt">تشغيل من يوتيوب</button>
-
-    <div class="modal-or">أو</div>
-
-    <label for="audio-file" class="file-btn">📁 ارفع ملف صوتي من جهازك</label>
-    <input type="file" id="audio-file" accept="audio/*" hidden>
-  </div>
-</div>
-
-<audio id="audio-el"></audio>
 <div id="yt-host" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;"></div>
 
 <script>
 // ================== الإعدادات ==================
 const CONFIG = {
   targetDate: new Date(2027, 0, 1, 0, 0, 0),
-  // الأغنية بتاعتك
   defaultYoutubeUrl: 'https://youtu.be/Dyd4c2Zm3YY',
-  // الرسالة
   message:
 `حبيبتي،
 
@@ -532,7 +464,7 @@ const CONFIG = {
   }
 })();
 
-// ================== فايرووركس ==================
+// ================== فايرووركس (بصري فقط) ==================
 const fwCanvas = document.getElementById('fw');
 const fwCtx = fwCanvas.getContext('2d');
 let fwParticles = [];
@@ -566,6 +498,7 @@ class FwP {
     fwCtx.globalAlpha = 1;
   }
 }
+
 function fwBurst(x, y, count = 90) {
   const palette = ['#f6e07a','#d4af37','#ff6b9d','#ffa5c3','#ffffff','#ffd700','#ffe8a3'];
   for (let i = 0; i < count; i++) {
@@ -606,15 +539,13 @@ tick();
 setInterval(tick, 1000);
 
 // ================== الموسيقى ==================
-const audioEl = document.getElementById('audio-el');
 const ytHost = document.getElementById('yt-host');
 let ytIframe = null;
 let ytReady = false;
-const musicState = { type: null, ytId: null, name: 'أضف أغنيتك', playing: false };
+const musicState = { type: null, ytId: null, name: 'أغنيتنا', playing: false };
 
 const trackNameEl = document.getElementById('track-name');
 const btnPlay = document.getElementById('btn-play');
-const btnChange = document.getElementById('btn-change');
 const btnMini = document.getElementById('btn-mini');
 const musicBar = document.getElementById('music-bar');
 
@@ -646,137 +577,62 @@ function ytCmd(func, args = '') {
 }
 
 function playMusic() {
-  if (musicState.type === 'youtube') {
-    ytCmd('playVideo');
-  } else if (musicState.type === 'file') {
-    audioEl.play().catch(()=>{});
-  }
+  if (musicState.type === 'youtube') ytCmd('playVideo');
   musicState.playing = true;
   updatePlayBtn();
 }
 function pauseMusic() {
-  if (musicState.type === 'youtube') {
-    ytCmd('pauseVideo');
-  } else if (musicState.type === 'file') {
-    audioEl.pause();
-  }
+  if (musicState.type === 'youtube') ytCmd('pauseVideo');
   musicState.playing = false;
   updatePlayBtn();
 }
 function updatePlayBtn() {
   btnPlay.textContent = musicState.playing ? '⏸' : '▶';
 }
-function updateTrackUI() {
-  trackNameEl.textContent = musicState.name;
-}
 
-function setYoutubeTrack(url, autoPlay = true) {
-  const id = extractYouTubeId(url);
-  if (!id) { alert('الرابط مش صالح. جرب رابط يوتيوب عادي.'); return false; }
+(function initDefaultMusic(){
+  const id = extractYouTubeId(CONFIG.defaultYoutubeUrl);
+  if (!id) return;
   createYouTubePlayer(id);
   musicState.type = 'youtube';
   musicState.ytId = id;
-  musicState.name = 'أغنية يوتيوب';
-  updateTrackUI();
-  try { localStorage.setItem('nh_music', JSON.stringify({ type: 'youtube', id })); } catch(e) {}
-  if (autoPlay) setTimeout(playMusic, 1800);
-  return true;
-}
-
-function setFileTrack(file) {
-  const url = URL.createObjectURL(file);
-  audioEl.src = url;
-  audioEl.loop = true;
-  musicState.type = 'file';
-  musicState.ytId = null;
-  musicState.name = file.name.replace(/\.[^.]+$/, '');
-  updateTrackUI();
-  playMusic();
-}
+  musicState.name = 'أغنيتنا';
+  trackNameEl.textContent = musicState.name;
+})();
 
 btnPlay.addEventListener('click', () => {
-  if (!musicState.type) {
-    openMusicModal();
-    return;
-  }
+  if (!musicState.type) return;
   musicState.playing ? pauseMusic() : playMusic();
 });
-
-btnChange.addEventListener('click', openMusicModal);
 
 btnMini.addEventListener('click', () => {
   musicBar.classList.toggle('mini');
 });
 
-const musicModal = document.getElementById('music-modal');
-const ytUrlInput = document.getElementById('yt-url');
-const audioFileInput = document.getElementById('audio-file');
-
-function openMusicModal(){ musicModal.classList.add('show'); setTimeout(() => ytUrlInput.focus(), 300); }
-function closeMusicModal(){ musicModal.classList.remove('show'); }
-
-document.getElementById('modal-close').addEventListener('click', closeMusicModal);
-musicModal.addEventListener('click', (e) => { if (e.target === musicModal) closeMusicModal(); });
-
-document.getElementById('add-yt').addEventListener('click', () => {
-  const url = ytUrlInput.value.trim();
-  if (!url) return;
-  if (setYoutubeTrack(url)) {
-    closeMusicModal();
-    ytUrlInput.value = '';
-  }
-});
-
-audioFileInput.addEventListener('change', (e) => {
-  const f = e.target.files[0];
-  if (!f) return;
-  setFileTrack(f);
-  closeMusicModal();
-});
-
-// استرجاع الأغنية المحفوظة
-(function restoreMusic(){
-  try {
-    const saved = JSON.parse(localStorage.getItem('nh_music') || 'null');
-    if (saved && saved.type === 'youtube' && saved.id) {
-      createYouTubePlayer(saved.id);
-      musicState.type = 'youtube';
-      musicState.ytId = saved.id;
-      musicState.name = 'أغنية يوتيوب';
-      updateTrackUI();
-      return;
-    }
-  } catch(e) {}
-  // لو مفيش محفوظ، استخدم الأغنية الافتراضية
-  if (CONFIG.defaultYoutubeUrl) {
-    setYoutubeTrack(CONFIG.defaultYoutubeUrl, false);
-  }
-})();
-
 // ================== شاشة الدخول ==================
 const intro = document.getElementById('intro');
 const sceneEnvelope = document.getElementById('scene-envelope');
 const sceneLetter = document.getElementById('scene-letter');
+const letterWrap = document.getElementById('letter-wrap');
 
 intro.addEventListener('click', () => {
   intro.classList.add('hidden');
   sceneEnvelope.classList.add('active');
   musicBar.classList.add('show');
 
-  // شغّل الأغنية لما المستخدم يدخل
   if (musicState.type) {
     setTimeout(() => {
       if (!musicState.playing) playMusic();
     }, 400);
-  } else {
-    setTimeout(openMusicModal, 900);
   }
 });
 
-// ================== فتح الظرف ==================
+// ================== فتح/غلق الظرف ==================
 const envelope = document.getElementById('envelope');
 const seal = document.getElementById('seal');
+const backBtn = document.getElementById('back-btn');
 let opened = false;
+let switchTimer = null;
 
 function openEnvelope() {
   if (opened) return;
@@ -791,21 +647,53 @@ function openEnvelope() {
   setTimeout(() => fwBurst(cx - 140, cy + 60, 90), 1500);
   setTimeout(() => fwBurst(cx + 140, cy + 60, 90), 1750);
 
-  setTimeout(() => {
+  switchTimer = setTimeout(() => {
+    switchTimer = null;
     sceneEnvelope.classList.remove('active');
     sceneLetter.classList.add('active');
+    backBtn.classList.add('show');
+    letterWrap.classList.remove('animate');
+    void letterWrap.offsetWidth;
+    letterWrap.classList.add('animate');
     startTypewriter();
   }, 1400);
 }
 
+function goBack() {
+  if (switchTimer) { clearTimeout(switchTimer); switchTimer = null; }
+  stopTypewriter();
+
+  sceneLetter.classList.remove('active');
+  sceneEnvelope.classList.add('active');
+  backBtn.classList.remove('show');
+
+  envelope.classList.remove('opening');
+  opened = false;
+
+  messageEl.textContent = '';
+  messageEl.classList.remove('done');
+  signatureEl.classList.remove('show');
+  letterWrap.classList.remove('animate');
+}
+
 seal.addEventListener('click', (e) => { e.stopPropagation(); openEnvelope(); });
 envelope.addEventListener('click', openEnvelope);
+backBtn.addEventListener('click', goBack);
 
 // ================== تايب رايتر ==================
 const messageEl = document.getElementById('message');
 const signatureEl = document.getElementById('signature');
+let typewriterTimeout = null;
+
+function stopTypewriter() {
+  if (typewriterTimeout) {
+    clearTimeout(typewriterTimeout);
+    typewriterTimeout = null;
+  }
+}
 
 function startTypewriter() {
+  stopTypewriter();
   messageEl.textContent = '';
   messageEl.classList.remove('done');
   signatureEl.classList.remove('show');
@@ -823,21 +711,23 @@ function startTypewriter() {
     const ch = text[i++];
     messageEl.textContent += ch;
     const delay = ch === '\n' ? 320 : 28 + Math.random() * 22;
-    setTimeout(type, delay);
+    typewriterTimeout = setTimeout(type, delay);
   }
-  setTimeout(type, 500);
+  typewriterTimeout = setTimeout(type, 500);
 }
 
-// ================== تنظيف الفايرووركس ==================
+// ================== تنظيف دوري ==================
 setInterval(() => {
-  if (fwParticles.length > 200) fwParticles = fwParticles.slice(-200);
+  if (fwParticles.length > 250) fwParticles = fwParticles.slice(-250);
 }, 5000);
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeMusicModal();
   if (e.key === ' ' && musicState.type) {
     e.preventDefault();
     musicState.playing ? pauseMusic() : playMusic();
+  }
+  if (e.key === 'Escape' && sceneLetter.classList.contains('active')) {
+    goBack();
   }
 });
 </script>
