@@ -295,6 +295,70 @@ canvas#fw{position:fixed;inset:0;pointer-events:none;z-index:5}
 .back-btn.show{display:flex}
 .back-btn .arrow{font-size:1.1rem;line-height:1}
 
+/* زرار الاحتفال - قابل للسحب */
+.fun-btn{
+  position:fixed;
+  bottom:80px;
+  left:20px;
+  z-index:55;
+  width:54px;height:54px;
+  border-radius:50%;
+  background:linear-gradient(180deg,var(--gold-l),var(--gold));
+  border:2px solid rgba(255,255,255,.35);
+  cursor:grab;
+  font-size:1.5rem;
+  line-height:1;
+  box-shadow:
+    0 12px 34px -8px rgba(212,175,55,.7),
+    inset 0 1px 0 rgba(255,255,255,.5),
+    0 0 0 0 rgba(212,175,55,.55);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;visibility:hidden;
+  transition:opacity .5s, visibility .5s;
+  animation:funPulse 2.5s ease-in-out infinite;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:none;
+}
+.fun-btn.show{opacity:1;visibility:visible}
+.fun-btn:hover{transform:scale(1.08) rotate(-8deg)}
+.fun-btn:active{transform:scale(.9)}
+.fun-btn.dragging{
+  cursor:grabbing;
+  animation:none;
+  transition:none;
+  transform:scale(1.12);
+  box-shadow:
+    0 22px 54px -10px rgba(212,175,55,.9),
+    inset 0 1px 0 rgba(255,255,255,.5),
+    0 0 0 10px rgba(212,175,55,.2);
+}
+@keyframes funPulse{
+  0%,100%{ box-shadow:0 12px 34px -8px rgba(212,175,55,.7), inset 0 1px 0 rgba(255,255,255,.5), 0 0 0 0 rgba(212,175,55,.55); }
+  50%{ box-shadow:0 12px 34px -8px rgba(212,175,55,.9), inset 0 1px 0 rgba(255,255,255,.5), 0 0 0 14px rgba(212,175,55,0); }
+}
+
+.fun-emoji{
+  position:fixed;
+  pointer-events:none;
+  z-index:70;
+  will-change:transform,opacity;
+  user-select:none;
+  animation:emojiFly 2s cubic-bezier(.15,.6,.3,1) forwards;
+}
+@keyframes emojiFly{
+  0%{
+    transform:translate(-50%,-50%) scale(.2) rotate(0deg);
+    opacity:0;
+  }
+  12%{ opacity:1; }
+  100%{
+    transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15) rotate(var(--rot));
+    opacity:0;
+  }
+}
+
 #music-bar{
   position:fixed;bottom:16px;left:50%;transform:translateX(-50%);
   z-index:50;
@@ -378,6 +442,8 @@ canvas#fw{position:fixed;inset:0;pointer-events:none;z-index:5}
 <button class="back-btn" id="back-btn">
   <span class="arrow">→</span> رجوع
 </button>
+
+<button class="fun-btn" id="fun-btn" aria-label="احتفال">🎉</button>
 
 <section class="scene" id="scene-letter">
   <div class="letter-wrap" id="letter-wrap">
@@ -614,11 +680,13 @@ const intro = document.getElementById('intro');
 const sceneEnvelope = document.getElementById('scene-envelope');
 const sceneLetter = document.getElementById('scene-letter');
 const letterWrap = document.getElementById('letter-wrap');
+const funBtn = document.getElementById('fun-btn');
 
 intro.addEventListener('click', () => {
   intro.classList.add('hidden');
   sceneEnvelope.classList.add('active');
   musicBar.classList.add('show');
+  funBtn.classList.add('show');
 
   if (musicState.type) {
     setTimeout(() => {
@@ -715,6 +783,141 @@ function startTypewriter() {
   }
   typewriterTimeout = setTimeout(type, 500);
 }
+
+// ================== زرار الاحتفال: انفجارات ==================
+const EMOJI_BANK = ['❤️','💖','💕','💗','💝','💞','🌹','🌸','🌺','🌷','⭐','🌟','✨','💫','🎉','🎊','🎆','🎇','🥳','🫶'];
+
+function createFunEmoji(x, y, maxDist) {
+  const el = document.createElement('span');
+  el.className = 'fun-emoji';
+  el.textContent = EMOJI_BANK[Math.floor(Math.random() * EMOJI_BANK.length)];
+
+  const angle = Math.random() * Math.PI * 2;
+  const dist = 60 + Math.random() * maxDist;
+  const dx = Math.cos(angle) * dist;
+  const dy = Math.sin(angle) * dist - 80;
+
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  el.style.setProperty('--dx', dx + 'px');
+  el.style.setProperty('--dy', dy + 'px');
+  el.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+  el.style.fontSize = (16 + Math.random() * 24) + 'px';
+  el.style.animationDelay = (Math.random() * 0.12) + 's';
+  el.style.animationDuration = (1.8 + Math.random() * 0.8) + 's';
+
+  document.body.appendChild(el);
+  const life = 3000 + Math.random() * 800;
+  setTimeout(() => el.remove(), life);
+}
+
+function spawnFunBurst() {
+  const cx = innerWidth / 2;
+  const cy = innerHeight / 2;
+  for (let i = 0; i < 26; i++) createFunEmoji(cx, cy, 280);
+
+  const rect = funBtn.getBoundingClientRect();
+  const bx = rect.left + rect.width / 2;
+  const by = rect.top + rect.height / 2;
+  for (let i = 0; i < 10; i++) createFunEmoji(bx, by, 160);
+
+  funBtn.animate(
+    [
+      { transform: 'scale(1)' },
+      { transform: 'scale(0.86)' },
+      { transform: 'scale(1.08)' },
+      { transform: 'scale(1)' }
+    ],
+    { duration: 260, easing: 'ease-out' }
+  );
+}
+
+// ================== سحب الزرار في أي مكان ==================
+let dragState = null;
+let blockNextClick = false;
+
+function clampPos(nx, ny) {
+  const w = funBtn.offsetWidth;
+  const h = funBtn.offsetHeight;
+  const margin = 8;
+  nx = Math.max(margin, Math.min(window.innerWidth - w - margin, nx));
+  ny = Math.max(margin, Math.min(window.innerHeight - h - margin, ny));
+  return [nx, ny];
+}
+
+funBtn.addEventListener('pointerdown', (e) => {
+  // للماوس: بس الزر الأيسر
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+  blockNextClick = false; // أي ضغطة جديدة تلغي حجب الضغطة القديم
+
+  const rect = funBtn.getBoundingClientRect();
+  funBtn.style.left = rect.left + 'px';
+  funBtn.style.top = rect.top + 'px';
+  funBtn.style.bottom = 'auto';
+
+  dragState = {
+    pointerId: e.pointerId,
+    startX: e.clientX,
+    startY: e.clientY,
+    btnStartX: rect.left,
+    btnStartY: rect.top,
+    moved: false
+  };
+
+  funBtn.classList.add('dragging');
+});
+
+document.addEventListener('pointermove', (e) => {
+  if (!dragState || e.pointerId !== dragState.pointerId) return;
+
+  const dx = e.clientX - dragState.startX;
+  const dy = e.clientY - dragState.startY;
+
+  if (!dragState.moved && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+    dragState.moved = true;
+  }
+
+  if (dragState.moved) {
+    const [nx, ny] = clampPos(dragState.btnStartX + dx, dragState.btnStartY + dy);
+    funBtn.style.left = nx + 'px';
+    funBtn.style.top = ny + 'px';
+  }
+});
+
+function endDrag(e) {
+  if (!dragState || e.pointerId !== dragState.pointerId) return;
+  const wasDrag = dragState.moved;
+  dragState = null;
+  funBtn.classList.remove('dragging');
+
+  if (wasDrag) {
+    blockNextClick = true;
+    setTimeout(() => { blockNextClick = false; }, 200);
+  }
+}
+
+document.addEventListener('pointerup', endDrag);
+document.addEventListener('pointercancel', endDrag);
+
+// لو النافذة اتغير حجمها والزرار بره الشاشة، رجّعه جوه
+window.addEventListener('resize', () => {
+  if (!funBtn.style.left) return;
+  const rect = funBtn.getBoundingClientRect();
+  const [nx, ny] = clampPos(rect.left, rect.top);
+  funBtn.style.left = nx + 'px';
+  funBtn.style.top = ny + 'px';
+});
+
+// ================== الضغط العادي = الاحتفال ==================
+funBtn.addEventListener('click', (e) => {
+  if (blockNextClick) {
+    e.preventDefault();
+    e.stopPropagation();
+    return;
+  }
+  spawnFunBurst();
+});
 
 // ================== تنظيف دوري ==================
 setInterval(() => {
